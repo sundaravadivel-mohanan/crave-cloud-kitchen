@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Crave theme tokens — warm, appetite-driven food ordering UI.
+   Red / Orange / Yellow family (tomato ember + saffron),
+   warm cream backgrounds, basil-green reserved for "delivered".
+   ============================================================ */
+:root {
+  --background: #fbf7f1;       /* warm cream */
+  --surface: #ffffff;          /* cards */
+  --surface-muted: #f3ede3;    /* chips, inputs */
+  --foreground: #1a1613;       /* near-black, warm */
+  --muted-foreground: #6b6259;
+  --border: #e8dfd1;
+
+  --primary: #e04e2b;          /* tomato ember — CTAs */
+  --primary-foreground: #ffffff;
+  --primary-hover: #c7401f;
+
+  --accent: #f5b544;           /* saffron — badges, ratings */
+  --accent-foreground: #1a1613;
+
+  --success: #2f7d52;          /* basil — "delivered" */
+  --destructive: #b0291b;
+  --ring: #e04e2b;
+}
+
+.dark {
+  --background: #14110e;
+  --surface: #1e1a16;
+  --surface-muted: #28231e;
+  --foreground: #f5efe5;
+  --muted-foreground: #a39689;
+  --border: #2f2a24;
+
+  --primary: #ff5e38;
+  --primary-foreground: #14110e;
+  --primary-hover: #ff7553;
+  --accent: #f5b544;
+  --accent-foreground: #14110e;
+  --success: #4fa876;
+  --destructive: #e0533f;
+  --ring: #ff5e38;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    margin: 0;
+  }
+  h1, h2, h3 {
+    @apply font-display;
+  }
+  /* Tabular numerals for prices / timers */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Visible focus ring everywhere (never removed) */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md font-medium
+           transition-all duration-150 active:scale-[0.98]
+           disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    @apply btn h-12 px-6 bg-primary text-primary-foreground hover:bg-primary-hover shadow-press;
+  }
+  .btn-secondary {
+    @apply btn h-12 px-6 bg-surface-muted text-foreground border border-border hover:bg-border;
+  }
+  .btn-ghost {
+    @apply btn h-10 px-4 bg-transparent text-foreground hover:bg-surface-muted;
+  }
+  .icon-btn {
+    @apply btn h-10 w-10 rounded-full bg-surface-muted text-foreground hover:bg-border;
+  }
+  .input {
+    @apply h-12 w-full rounded-md bg-surface-muted px-4 text-foreground
+           placeholder:text-muted-foreground border border-transparent
+           focus:bg-surface focus:outline-none focus:ring-2 focus:ring-ring;
+  }
+  .card {
+    @apply bg-surface rounded-xl shadow-card border border-border;
+  }
+  .badge {
+    @apply inline-flex items-center h-6 px-2.5 rounded-full text-xs font-medium;
+  }
+  .badge-accent { @apply badge bg-accent text-accent-foreground; }
+  .badge-muted { @apply badge bg-surface-muted text-muted-foreground; }
+}
+
+@layer utilities {
+  .badge-success { color: #fff; background: var(--success); }
+}
+
+/* Subtle grain overlay for hero sections */
+.grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

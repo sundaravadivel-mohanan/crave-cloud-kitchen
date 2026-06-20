@@ -1,0 +1,22 @@
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.playwright/
+*.local
+
+# .NET / backend
+backend/bin/
+backend/obj/
+*.user
+
+# Env / secrets
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+.vs/
+.vscode/
+.idea/

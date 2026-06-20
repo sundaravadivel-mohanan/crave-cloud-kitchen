@@ -1,0 +1,68 @@
+# Food Order App — local stack: PostgreSQL + .NET API + React (nginx) frontend.
+# Run: docker compose up --build   →  frontend http://localhost:3000  ·  API http://localhost:5000
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: fooddelivery
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fooddelivery"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__DefaultConnection=Host=db;Database=fooddelivery;Username=postgres;Password=postgres
+      # NOTE: For real deployments move this to a secrets manager. Must be >= 32 bytes for HS256.
+      - Jwt__Key=${JWT_KEY:-CHANGE_ME_super_secret_dev_signing_key_0123456789}
+      - Jwt__Issuer=fooddelivery.local
+      - Cors__Origins=http://localhost:3000,http://localhost:5173
+      - DataProtection__KeysPath=/app/keys
+    volumes:
+      - dpkeys:/app/keys
+    ports:
+      # Host 5001 → container 80. (Host 5000 is taken by macOS AirPlay/Control Center.)
+      # The web app does NOT use this port — the frontend reaches the API via nginx's
+      # internal /api proxy. This mapping is only for direct API/Swagger access.
+      - "5001:80"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:80/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Empty → the app calls the API via relative "/api", which nginx proxies
+        # to the backend container (see frontend/nginx.conf). No browser CORS needed.
+        VITE_API_BASE_URL: ""
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:80/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  dpkeys:
